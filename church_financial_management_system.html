@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F0F4FF;min-height:100vh;color:#1a2340}
+:root{
+  --blue-dark:#1E3A8A;
+  --blue-mid:#2563EB;
+  --blue-light:#DBEAFE;
+  --blue-pale:#EFF6FF;
+  --white:#FFFFFF;
+  --gray-text:#1F2937;
+  --gray-muted:#6B7280;
+  --gray-border:#E5E7EB;
+  --green:#16A34A;
+  --red:#DC2626;
+}
+.hidden{display:none!important}
+/* AUTH */
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1E3A8A 0%,#1d4ed8 60%,#3b82f6 100%)}
+.auth-card{background:#fff;border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(30,58,138,0.25)}
+.auth-logo{text-align:center;margin-bottom:1.5rem}
+.auth-logo .cross{font-size:2.5rem;color:#1E3A8A}
+.auth-logo h1{font-family:'Playfair Display',serif;font-size:1.5rem;color:#1E3A8A;margin-top:0.25rem}
+.auth-logo p{font-size:0.8rem;color:#6B7280;margin-top:0.2rem}
+.auth-tabs{display:flex;background:#EFF6FF;border-radius:10px;padding:4px;margin-bottom:1.5rem}
+.auth-tab{flex:1;padding:0.5rem;text-align:center;border-radius:7px;font-size:0.875rem;font-weight:500;cursor:pointer;border:none;background:none;color:#6B7280;transition:all .2s}
+.auth-tab.active{background:#1E3A8A;color:#fff}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:0.8rem;font-weight:500;color:#374151;margin-bottom:0.3rem}
+.form-group input{width:100%;padding:0.65rem 0.85rem;border:1.5px solid #E5E7EB;border-radius:8px;font-size:0.875rem;font-family:'DM Sans',sans-serif;outline:none;transition:border .2s}
+.form-group input:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.btn-primary{width:100%;padding:0.75rem;background:#1E3A8A;color:#fff;border:none;border-radius:10px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:background .2s;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{background:#1d4ed8}
+.auth-err{background:#FEF2F2;color:#DC2626;font-size:0.8rem;padding:0.5rem 0.75rem;border-radius:7px;margin-bottom:1rem;border:1px solid #FECACA}
+/* APP LAYOUT */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.header{background:#1E3A8A;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:0.75rem}
+.header-logo{font-size:1.4rem;color:#fff}
+.header-title{font-family:'Playfair Display',serif;color:#fff;font-size:1.1rem}
+.header-subtitle{font-size:0.7rem;color:#93c5fd}
+.header-user{display:flex;align-items:center;gap:0.75rem}
+.user-badge{background:rgba(255,255,255,0.15);color:#fff;font-size:0.8rem;padding:0.3rem 0.75rem;border-radius:20px}
+.btn-logout{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.25);padding:0.3rem 0.75rem;border-radius:7px;font-size:0.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-logout:hover{background:rgba(255,255,255,0.2)}
+.nav{background:#fff;border-bottom:1px solid #E5E7EB;padding:0 1.5rem;display:flex;gap:0}
+.nav-tab{padding:0.9rem 1.25rem;font-size:0.875rem;font-weight:500;color:#6B7280;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;display:flex;align-items:center;gap:0.4rem}
+.nav-tab:hover{color:#1E3A8A}
+.nav-tab.active{color:#1E3A8A;border-bottom-color:#1E3A8A;background:#EFF6FF}
+.nav-icon{font-size:15px}
+.main{flex:1;padding:1.5rem}
+/* DASHBOARD */
+.section-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:#1E3A8A;margin-bottom:1rem}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.5rem}
+.summary-card{background:#fff;border-radius:14px;padding:1.1rem 1.25rem;border:1px solid #E5E7EB;border-left:4px solid #2563EB}
+.summary-card.income-card{border-left-color:#16A34A}
+.summary-card.expense-card{border-left-color:#DC2626}
+.summary-card.net-card{border-left-color:#1E3A8A}
+.card-label{font-size:0.75rem;color:#6B7280;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.4rem}
+.card-value{font-size:1.4rem;font-weight:600;color:#1a2340}
+.card-count{font-size:0.78rem;color:#6B7280;margin-top:0.2rem}
+.card-value.positive{color:#16A34A}
+.card-value.negative{color:#DC2626}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.chart-card{background:#fff;border-radius:14px;padding:1.25rem;border:1px solid #E5E7EB}
+.chart-title{font-size:0.85rem;font-weight:600;color:#1E3A8A;margin-bottom:0.85rem}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height .5s ease;min-height:4px}
+.bar-inc{background:#2563EB}
+.bar-exp{background:#93c5fd}
+.bar-label{font-size:0.65rem;color:#6B7280;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bar-val{font-size:0.65rem;color:#374151;font-weight:500}
+.recent-section{background:#fff;border-radius:14px;padding:1.25rem;border:1px solid #E5E7EB}
+.recent-title{font-size:0.85rem;font-weight:600;color:#1E3A8A;margin-bottom:0.75rem}
+/* FORMS */
+.page-card{background:#fff;border-radius:14px;padding:1.5rem;border:1px solid #E5E7EB;margin-bottom:1.25rem}
+.page-card-title{font-size:0.95rem;font-weight:600;color:#1E3A8A;margin-bottom:1.1rem;padding-bottom:0.6rem;border-bottom:1px solid #DBEAFE}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-field{display:flex;flex-direction:column;gap:0.3rem}
+.form-field.full{grid-column:1/-1}
+.form-field label{font-size:0.78rem;font-weight:500;color:#374151}
+.form-field input,.form-field select,.form-field textarea{padding:0.6rem 0.85rem;border:1.5px solid #E5E7EB;border-radius:8px;font-size:0.875rem;font-family:'DM Sans',sans-serif;outline:none;transition:border .2s;background:#fff;color:#1a2340}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,0.08)}
+.form-field textarea{resize:vertical;min-height:70px}
+.form-actions{display:flex;gap:0.75rem;justify-content:flex-end;margin-top:0.5rem}
+.btn-save{background:#1E3A8A;color:#fff;border:none;padding:0.6rem 1.5rem;border-radius:8px;font-size:0.875rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.btn-save:hover{background:#2563EB}
+.btn-reset{background:#fff;color:#374151;border:1.5px solid #E5E7EB;padding:0.6rem 1.25rem;border-radius:8px;font-size:0.875rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-reset:hover{border-color:#2563EB;color:#2563EB}
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:0.82rem}
+thead tr{background:#1E3A8A}
+thead th{padding:0.65rem 0.85rem;text-align:left;color:#fff;font-weight:500;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em}
+tbody tr:nth-child(even){background:#EFF6FF}
+tbody tr:hover{background:#DBEAFE}
+tbody td{padding:0.6rem 0.85rem;color:#374151;border-bottom:1px solid #F3F4F6}
+.type-badge{display:inline-block;padding:0.18rem 0.6rem;border-radius:20px;font-size:0.7rem;font-weight:500;background:#DBEAFE;color:#1E3A8A}
+.btn-del{background:none;border:none;color:#DC2626;cursor:pointer;font-size:0.8rem;padding:0.2rem 0.5rem;border-radius:5px;transition:background .2s}
+.btn-del:hover{background:#FEF2F2}
+.table-footer{display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem}
+.export-btn{background:#EFF6FF;color:#1E3A8A;border:1px solid #DBEAFE;padding:0.4rem 1rem;border-radius:7px;font-size:0.78rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.export-btn:hover{background:#DBEAFE}
+.table-info{font-size:0.75rem;color:#6B7280}
+/* PAGINATION */
+.pagination{display:flex;gap:4px;align-items:center}
+.page-btn{width:28px;height:28px;border-radius:6px;border:1px solid #E5E7EB;background:#fff;font-size:0.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;color:#374151}
+.page-btn.active{background:#1E3A8A;color:#fff;border-color:#1E3A8A}
+.page-btn:hover:not(.active){background:#EFF6FF;border-color:#2563EB}
+/* REPORTS */
+.report-filters{display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;margin-bottom:1.25rem}
+.report-filters label{font-size:0.8rem;color:#374151;font-weight:500}
+.report-filters input,.report-filters select{padding:0.5rem 0.75rem;border:1.5px solid #E5E7EB;border-radius:8px;font-size:0.82rem;font-family:'DM Sans',sans-serif;outline:none;color:#1a2340}
+.report-filters input:focus,.report-filters select:focus{border-color:#2563EB}
+.trial-balance{background:#fff;border-radius:14px;border:1px solid #E5E7EB;overflow:hidden}
+.tb-header{background:#1E3A8A;padding:1.5rem;text-align:center;color:#fff}
+.tb-church{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700}
+.tb-sub{font-size:0.82rem;color:#93c5fd;margin-top:0.25rem}
+.tb-period{font-size:0.8rem;color:#bfdbfe;margin-top:0.2rem}
+.tb-body{padding:1.25rem}
+.tb-section-head{background:#EFF6FF;padding:0.6rem 1rem;font-size:0.82rem;font-weight:600;color:#1E3A8A;text-transform:uppercase;letter-spacing:0.06em;border-left:3px solid #1E3A8A;margin-bottom:0.5rem;margin-top:0.75rem}
+.tb-row{display:flex;justify-content:space-between;padding:0.45rem 1rem;font-size:0.85rem;color:#374151;border-bottom:1px solid #F9FAFB}
+.tb-row:last-child{border-bottom:none}
+.tb-total{display:flex;justify-content:space-between;padding:0.7rem 1rem;font-size:0.9rem;font-weight:600;background:#DBEAFE;color:#1E3A8A;margin-top:0.5rem;border-radius:8px}
+.tb-total.income{border-left:3px solid #16A34A;color:#16A34A;background:#F0FDF4}
+.tb-total.expense{border-left:3px solid #DC2626;color:#DC2626;background:#FEF2F2}
+.tb-net{display:flex;justify-content:space-between;padding:1rem;font-size:1rem;font-weight:700;margin-top:0.75rem;border-radius:10px}
+.tb-net.positive{background:#F0FDF4;color:#16A34A;border:2px solid #16A34A}
+.tb-net.negative{background:#FEF2F2;color:#DC2626;border:2px solid #DC2626}
+.tb-net.zero{background:#EFF6FF;color:#1E3A8A;border:2px solid #1E3A8A}
+.report-actions{display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.25rem}
+.btn-print{background:#1E3A8A;color:#fff;border:none;padding:0.6rem 1.5rem;border-radius:8px;font-size:0.875rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.btn-print:hover{background:#2563EB}
+.btn-preview{background:#fff;color:#1E3A8A;border:1.5px solid #1E3A8A;padding:0.6rem 1.25rem;border-radius:8px;font-size:0.875rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-preview:hover{background:#EFF6FF}
+/* TOAST */
+.toast-container{position:fixed;top:70px;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem}
+.toast{background:#1E3A8A;color:#fff;padding:0.65rem 1.1rem;border-radius:9px;font-size:0.82rem;font-weight:500;box-shadow:0 4px 20px rgba(30,58,138,0.25);animation:slideIn .3s ease;max-width:260px}
+.toast.success{background:#16A34A}
+.toast.error{background:#DC2626}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;display:flex;align-items:center;justify-content:center}
+.modal-box{background:#fff;border-radius:16px;padding:1.75rem;width:90%;max-width:400px;box-shadow:0 25px 50px rgba(0,0,0,0.2)}
+.modal-title{font-size:1rem;font-weight:600;color:#1a2340;margin-bottom:0.5rem}
+.modal-msg{font-size:0.875rem;color:#6B7280;margin-bottom:1.25rem}
+.modal-actions{display:flex;gap:0.75rem;justify-content:flex-end}
+.btn-cancel{background:#fff;color:#374151;border:1.5px solid #E5E7EB;padding:0.55rem 1.1rem;border-radius:8px;font-size:0.85rem;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-confirm-del{background:#DC2626;color:#fff;border:none;padding:0.55rem 1.1rem;border-radius:8px;font-size:0.85rem;cursor:pointer;font-family:'DM Sans',sans-serif}
+/* PRINT */
+@media print{
+  .header,.nav,.form-section,.report-filters,.report-actions,.toast-container{display:none!important}
+  .trial-balance{border:none!important}
+  body{background:#fff}
+  .main{padding:0}
+}
+/* RESPONSIVE */
+@media(max-width:600px){
+  .charts-row{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .form-row.three{grid-template-columns:1fr}
+  .cards-grid{grid-template-columns:1fr 1fr}
+  .header-subtitle{display:none}
+  .main{padding:1rem}
+}
+.no-data{text-align:center;padding:2rem;color:#9CA3AF;font-size:0.875rem}
+.divider{height:1px;background:#E5E7EB;margin:0.75rem 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const INCOME_TYPES=['Tithe','Offering','Donation','Fundraising','Other'];
+const EXPENSE_TYPES=['Utilities','Salaries','Maintenance','Events','Supplies','Other'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+let state={
+  screen:'login',
+  activeTab:'dashboard',
+  users:[{name:'Admin User',email:'admin@church.org',password:'admin123',role:'admin'}],
+  currentUser:null,
+  income:[
+    {id:1,type:'Tithe',desc:'Sunday service collection',amount:2400,date:'2026-04-06'},
+    {id:2,type:'Offering',desc:'Midweek service',amount:850,date:'2026-04-09'},
+    {id:3,type:'Donation',desc:'Anonymous donation',amount:1200,date:'2026-04-12'},
+    {id:4,type:'Fundraising',desc:'Youth fundraiser',amount:680,date:'2026-04-20'},
+    {id:5,type:'Tithe',desc:'Sunday service collection',amount:2650,date:'2026-05-04'},
+    {id:6,type:'Offering',desc:'Special offering',amount:920,date:'2026-05-07'},
+  ],
+  expenses:[
+    {id:1,type:'Utilities',desc:'Electricity bill',amount:320,date:'2026-04-05'},
+    {id:2,type:'Salaries',desc:'Caretaker monthly',amount:1000,date:'2026-04-10'},
+    {id:3,type:'Maintenance',desc:'Roof repair',amount:450,date:'2026-04-15'},
+    {id:4,type:'Events',desc:'Easter programme',amount:780,date:'2026-04-20'},
+    {id:5,type:'Supplies',desc:'Office supplies',amount:180,date:'2026-05-02'},
+    {id:6,type:'Utilities',desc:'Water bill',amount:140,date:'2026-05-03'},
+  ],
+  incomeForm:{type:'',desc:'',amount:'',date:today()},
+  expenseForm:{type:'',desc:'',amount:'',date:today()},
+  incomePage:1,expensePage:1,
+  loginForm:{email:'',password:'',err:''},
+  signupForm:{name:'',email:'',password:'',confirm:'',err:''},
+  deleteModal:{show:false,type:'',id:null},
+  reportFrom:'2026-01-01',reportTo:'2026-12-31',
+};
+
+function today(){const d=new Date();return d.toISOString().split('T')[0]}
+let nextId=100;
+
+function fmt(n){return'GHS '+parseFloat(n).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+function showToast(msg,type='success'){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+(type==='success'?'success':type==='error'?'error':'');
+  t.textContent=msg;c.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+function render(){
+  const app=document.getElementById('app');
+  if(state.screen==='login'||state.screen==='signup'){
+    app.innerHTML=renderAuth();
+  } else {
+    app.innerHTML=renderApp();
+  }
+  bindEvents();
+}
+
+function renderAuth(){
+  const isLogin=state.screen==='login';
+  const f=isLogin?state.loginForm:state.signupForm;
+  return`<div class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="cross">✝</div>
+      <h1>Grace Community Church</h1>
+      <p>Financial Management System</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab ${isLogin?'active':''}" onclick="switchAuth('login')">Login</button>
+      <button class="auth-tab ${!isLogin?'active':''}" onclick="switchAuth('signup')">Sign Up</button>
+    </div>
+    ${f.err?`<div class="auth-err">${f.err}</div>`:''}
+    ${isLogin?`
+    <div class="form-group"><label>Email Address</label>
+      <input type="email" id="loginEmail" value="${f.email}" placeholder="you@church.org" oninput="state.loginForm.email=this.value"/>
+    </div>
+    <div class="form-group"><label>Password</label>
+      <input type="password" id="loginPass" value="${f.password}" placeholder="Enter your password" oninput="state.loginForm.password=this.value"/>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Login to Dashboard</button>
+    <p style="text-align:center;margin-top:0.85rem;font-size:0.78rem;color:#6B7280">Demo: admin@church.org / admin123</p>
+    `:`
+    <div class="form-group"><label>Full Name</label>
+      <input type="text" id="signupName" value="${f.name}" placeholder="Your full name" oninput="state.signupForm.name=this.value"/>
+    </div>
+    <div class="form-group"><label>Email Address</label>
+      <input type="email" id="signupEmail" value="${f.email}" placeholder="you@church.org" oninput="state.signupForm.email=this.value"/>
+    </div>
+    <div class="form-group"><label>Password</label>
+      <input type="password" id="signupPass" value="${f.password}" placeholder="Create a password" oninput="state.signupForm.password=this.value"/>
+    </div>
+    <div class="form-group"><label>Confirm Password</label>
+      <input type="password" id="signupConfirm" value="${f.confirm}" placeholder="Repeat password" oninput="state.signupForm.confirm=this.value"/>
+    </div>
+    <button class="btn-primary" onclick="doSignup()">Create Account</button>
+    `}
+  </div></div>`;
+}
+
+function renderApp(){
+  return`<div class="app">
+    ${renderHeader()}
+    ${renderNav()}
+    <div class="main">
+      ${state.activeTab==='dashboard'?renderDashboard():''}
+      ${state.activeTab==='income'?renderIncome():''}
+      ${state.activeTab==='expenses'?renderExpenses():''}
+      ${state.activeTab==='reports'?renderReports():''}
+    </div>
+    ${state.deleteModal.show?renderDeleteModal():''}
+  </div>`;
+}
+
+function renderHeader(){
+  return`<div class="header">
+    <div class="header-left">
+      <div class="header-logo">✝</div>
+      <div>
+        <div class="header-title">Grace Community Church</div>
+        <div class="header-subtitle">Financial Management System</div>
+      </div>
+    </div>
+    <div class="header-user">
+      <span class="user-badge">👤 ${state.currentUser?.name||'User'}</span>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>`;
+}
+
+function renderNav(){
+  const tabs=[
+    {id:'dashboard',label:'Dashboard',icon:'📊'},
+    {id:'income',label:'Income',icon:'💰'},
+    {id:'expenses',label:'Expenses',icon:'📋'},
+    {id:'reports',label:'Reports',icon:'📄'},
+  ];
+  return`<div class="nav">${tabs.map(t=>`
+    <div class="nav-tab ${state.activeTab===t.id?'active':''}" onclick="switchTab('${t.id}')">
+      <span class="nav-icon">${t.icon}</span>${t.label}
+    </div>`).join('')}</div>`;
+}
+
+function renderDashboard(){
+  const totalInc=state.income.reduce((s,r)=>s+r.amount,0);
+  const totalExp=state.expenses.reduce((s,r)=>s+r.amount,0);
+  const net=totalInc-totalExp;
+  const netClass=net>=0?'positive':'negative';
+
+  const incByType={};INCOME_TYPES.forEach(t=>incByType[t]=0);
+  state.income.forEach(r=>incByType[r.type]=(incByType[r.type]||0)+r.amount);
+  const expByType={};EXPENSE_TYPES.forEach(t=>expByType[t]=0);
+  state.expenses.forEach(r=>expByType[r.type]=(expByType[r.type]||0)+r.amount);
+
+  const maxInc=Math.max(...Object.values(incByType),1);
+  const maxExp=Math.max(...Object.values(expByType),1);
+
+  const recent=[
+    ...state.income.map(r=>({...r,cat:'Income'})),
+    ...state.expenses.map(r=>({...r,cat:'Expense'}))
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+
+  return`
+  <div class="section-title">Dashboard Overview</div>
+  <div class="cards-grid">
+    <div class="summary-card income-card">
+      <div class="card-label">Total Income</div>
+      <div class="card-value positive">${fmt(totalInc)}</div>
+      <div class="card-count">${state.income.length} records</div>
+    </div>
+    <div class="summary-card income-card">
+      <div class="card-label">Income Entries</div>
+      <div class="card-value">${state.income.length}</div>
+      <div class="card-count">Total transactions</div>
+    </div>
+    <div class="summary-card expense-card">
+      <div class="card-label">Total Expenses</div>
+      <div class="card-value negative">${fmt(totalExp)}</div>
+      <div class="card-count">${state.expenses.length} records</div>
+    </div>
+    <div class="summary-card expense-card">
+      <div class="card-label">Expense Entries</div>
+      <div class="card-value">${state.expenses.length}</div>
+      <div class="card-count">Total transactions</div>
+    </div>
+    <div class="summary-card net-card" style="grid-column:1/-1">
+      <div class="card-label">Net Balance</div>
+      <div class="card-value ${netClass}">${fmt(Math.abs(net))} ${net<0?'(deficit)':'(surplus)'}</div>
+      <div class="card-count">Income minus expenses</div>
+    </div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Income by Type (GHS)</div>
+      <div class="bar-chart">
+        ${INCOME_TYPES.map(t=>{
+          const v=incByType[t]||0;
+          const h=Math.round((v/maxInc)*100);
+          return`<div class="bar-wrap">
+            <div class="bar-val">${v>0?Math.round(v/100)+'k':''}</div>
+            <div class="bar bar-inc" style="height:${h}px"></div>
+            <div class="bar-label">${t}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Expenses by Type (GHS)</div>
+      <div class="bar-chart">
+        ${EXPENSE_TYPES.map(t=>{
+          const v=expByType[t]||0;
+          const h=Math.round((v/maxExp)*100);
+          return`<div class="bar-wrap">
+            <div class="bar-val">${v>0?Math.round(v/100)+'k':''}</div>
+            <div class="bar bar-exp" style="height:${h}px"></div>
+            <div class="bar-label">${t}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="recent-section">
+    <div class="recent-title">Recent Transactions</div>
+    ${recent.length?`<table><thead><tr>
+      <th>Date</th><th>Category</th><th>Type</th><th>Description</th><th>Amount</th>
+    </tr></thead><tbody>
+    ${recent.map(r=>`<tr>
+      <td>${r.date}</td>
+      <td><span class="type-badge" style="${r.cat==='Income'?'background:#F0FDF4;color:#16A34A':'background:#FEF2F2;color:#DC2626'}">${r.cat}</span></td>
+      <td><span class="type-badge">${r.type}</span></td>
+      <td>${r.desc}</td>
+      <td style="font-weight:600;color:${r.cat==='Income'?'#16A34A':'#DC2626'}">${fmt(r.amount)}</td>
+    </tr>`).join('')}
+    </tbody></table>`:`<div class="no-data">No transactions yet</div>`}
+  </div>`;
+}
+
+function renderIncome(){
+  const f=state.incomeForm;
+  const PER_PAGE=8;
+  const sorted=[...state.income].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total=sorted.length;
+  const pages=Math.ceil(total/PER_PAGE)||1;
+  const page=Math.min(state.incomePage,pages);
+  const rows=sorted.slice((page-1)*PER_PAGE,page*PER_PAGE);
+
+  return`
+  <div class="page-card form-section">
+    <div class="page-card-title">Record New Income</div>
+    <div class="form-row three">
+      <div class="form-field">
+        <label>Income Type</label>
+        <select id="incType" onchange="state.incomeForm.type=this.value">
+          <option value="">-- Select Type --</option>
+          ${INCOME_TYPES.map(t=>`<option value="${t}" ${f.type===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Amount (GHS)</label>
+        <input type="number" id="incAmount" min="0" step="0.01" value="${f.amount}" placeholder="0.00" oninput="state.incomeForm.amount=this.value"/>
+      </div>
+      <div class="form-field">
+        <label>Date</label>
+        <input type="date" id="incDate" value="${f.date}" onchange="state.incomeForm.date=this.value"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field full">
+        <label>Description</label>
+        <textarea id="incDesc" placeholder="Describe this income source..." oninput="state.incomeForm.desc=this.value">${f.desc}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-reset" onclick="resetForm('income')">Reset</button>
+      <button class="btn-save" onclick="saveIncome()">Save Income ✓</button>
+    </div>
+  </div>
+  <div class="page-card">
+    <div class="page-card-title">Income Records</div>
+    ${rows.length?`
+    <div class="table-wrap">
+    <table><thead><tr>
+      <th>#</th><th>Date</th><th>Type</th><th>Description</th><th>Amount (GHS)</th><th>Action</th>
+    </tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr>
+      <td>${(page-1)*PER_PAGE+i+1}</td>
+      <td>${r.date}</td>
+      <td><span class="type-badge">${r.type}</span></td>
+      <td>${r.desc}</td>
+      <td style="font-weight:600;color:#16A34A">${fmt(r.amount)}</td>
+      <td><button class="btn-del" onclick="confirmDelete('income',${r.id})">Delete</button></td>
+    </tr>`).join('')}
+    </tbody></table></div>
+    <div class="table-footer">
+      <div class="table-info">Showing ${(page-1)*PER_PAGE+1}–${Math.min(page*PER_PAGE,total)} of ${total} records</div>
+      <div style="display:flex;gap:0.75rem;align-items:center">
+        ${renderPagination(page,pages,'incomePage')}
+        <button class="export-btn" onclick="exportCSV('income')">Export CSV</button>
+      </div>
+    </div>`:`<div class="no-data">No income records yet. Add your first entry above.</div>`}
+  </div>`;
+}
+
+function renderExpenses(){
+  const f=state.expenseForm;
+  const PER_PAGE=8;
+  const sorted=[...state.expenses].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total=sorted.length;
+  const pages=Math.ceil(total/PER_PAGE)||1;
+  const page=Math.min(state.expensePage,pages);
+  const rows=sorted.slice((page-1)*PER_PAGE,page*PER_PAGE);
+
+  return`
+  <div class="page-card form-section">
+    <div class="page-card-title">Record New Expense</div>
+    <div class="form-row three">
+      <div class="form-field">
+        <label>Expense Type</label>
+        <select id="expType" onchange="state.expenseForm.type=this.value">
+          <option value="">-- Select Type --</option>
+          ${EXPENSE_TYPES.map(t=>`<option value="${t}" ${f.type===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Amount (GHS)</label>
+        <input type="number" id="expAmount" min="0" step="0.01" value="${f.amount}" placeholder="0.00" oninput="state.expenseForm.amount=this.value"/>
+      </div>
+      <div class="form-field">
+        <label>Date</label>
+        <input type="date" id="expDate" value="${f.date}" onchange="state.expenseForm.date=this.value"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field full">
+        <label>Description</label>
+        <textarea id="expDesc" placeholder="Describe this expense..." oninput="state.expenseForm.desc=this.value">${f.desc}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-reset" onclick="resetForm('expense')">Reset</button>
+      <button class="btn-save" onclick="saveExpense()">Save Expense ✓</button>
+    </div>
+  </div>
+  <div class="page-card">
+    <div class="page-card-title">Expense Records</div>
+    ${rows.length?`
+    <div class="table-wrap">
+    <table><thead><tr>
+      <th>#</th><th>Date</th><th>Type</th><th>Description</th><th>Amount (GHS)</th><th>Action</th>
+    </tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr>
+      <td>${(page-1)*PER_PAGE+i+1}</td>
+      <td>${r.date}</td>
+      <td><span class="type-badge">${r.type}</span></td>
+      <td>${r.desc}</td>
+      <td style="font-weight:600;color:#DC2626">${fmt(r.amount)}</td>
+      <td><button class="btn-del" onclick="confirmDelete('expense',${r.id})">Delete</button></td>
+    </tr>`).join('')}
+    </tbody></table></div>
+    <div class="table-footer">
+      <div class="table-info">Showing ${(page-1)*PER_PAGE+1}–${Math.min(page*PER_PAGE,total)} of ${total} records</div>
+      <div style="display:flex;gap:0.75rem;align-items:center">
+        ${renderPagination(page,pages,'expensePage')}
+        <button class="export-btn" onclick="exportCSV('expense')">Export CSV</button>
+      </div>
+    </div>`:`<div class="no-data">No expense records yet. Add your first entry above.</div>`}
+  </div>`;
+}
+
+function renderPagination(page,pages,key){
+  if(pages<=1)return'';
+  let btns='';
+  for(let i=1;i<=pages;i++){
+    btns+=`<button class="page-btn ${i===page?'active':''}" onclick="state.${key}=${i};render()">${i}</button>`;
+  }
+  return`<div class="pagination">${btns}</div>`;
+}
+
+function renderReports(){
+  const from=new Date(state.reportFrom);
+  const to=new Date(state.reportTo);
+  const filtInc=state.income.filter(r=>{const d=new Date(r.date);return d>=from&&d<=to});
+  const filtExp=state.expenses.filter(r=>{const d=new Date(r.date);return d>=from&&d<=to});
+
+  const incByType={};INCOME_TYPES.forEach(t=>incByType[t]=0);
+  filtInc.forEach(r=>incByType[r.type]=(incByType[r.type]||0)+r.amount);
+  const expByType={};EXPENSE_TYPES.forEach(t=>expByType[t]=0);
+  filtExp.forEach(r=>expByType[r.type]=(expByType[r.type]||0)+r.amount);
+
+  const totalInc=filtInc.reduce((s,r)=>s+r.amount,0);
+  const totalExp=filtExp.reduce((s,r)=>s+r.amount,0);
+  const net=totalInc-totalExp;
+  const netClass=net>0?'positive':net<0?'negative':'zero';
+  const netLabel=net>0?'SURPLUS':net<0?'DEFICIT':'BALANCED';
+
+  return`
+  <div class="report-filters">
+    <label>From:</label>
+    <input type="date" value="${state.reportFrom}" onchange="state.reportFrom=this.value;render()"/>
+    <label>To:</label>
+    <input type="date" value="${state.reportTo}" onchange="state.reportTo=this.value;render()"/>
+  </div>
+  <div class="trial-balance" id="printArea">
+    <div class="tb-header">
+      <div class="tb-church">Grace Community Church</div>
+      <div class="tb-sub">Trial Balance Report</div>
+      <div class="tb-period">Period: ${state.reportFrom} to ${state.reportTo}</div>
+    </div>
+    <div class="tb-body">
+      <div class="tb-section-head">INCOME (+)</div>
+      ${INCOME_TYPES.map(t=>`
+        <div class="tb-row">
+          <span>${t}</span>
+          <span style="font-weight:${incByType[t]>0?'600':'400'};color:${incByType[t]>0?'#16A34A':'#9CA3AF'}">${fmt(incByType[t])}</span>
+        </div>`).join('')}
+      <div class="tb-total income">
+        <span>TOTAL INCOME</span>
+        <span>${fmt(totalInc)}</span>
+      </div>
+      <div class="divider" style="margin:1rem 0"></div>
+      <div class="tb-section-head">EXPENSES (−)</div>
+      ${EXPENSE_TYPES.map(t=>`
+        <div class="tb-row">
+          <span>${t}</span>
+          <span style="font-weight:${expByType[t]>0?'600':'400'};color:${expByType[t]>0?'#DC2626':'#9CA3AF'}">${fmt(expByType[t])}</span>
+        </div>`).join('')}
+      <div class="tb-total expense">
+        <span>TOTAL EXPENSES</span>
+        <span>${fmt(totalExp)}</span>
+      </div>
+      <div class="tb-net ${netClass}">
+        <span>NET BALANCE (Income − Expenses) — ${netLabel}</span>
+        <span>${fmt(Math.abs(net))}</span>
+      </div>
+    </div>
+  </div>
+  <div class="report-actions">
+    <button class="btn-preview" onclick="previewReport()">Preview</button>
+    <button class="btn-print" onclick="window.print()">Print Report</button>
+  </div>`;
+}
+
+function renderDeleteModal(){
+  const m=state.deleteModal;
+  return`<div class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title">Confirm Delete</div>
+      <div class="modal-msg">Are you sure you want to delete this ${m.type} record? This action cannot be undone.</div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="state.deleteModal.show=false;render()">Cancel</button>
+        <button class="btn-confirm-del" onclick="doDelete()">Delete</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function switchAuth(s){state.screen=s;state.loginForm={email:'',password:'',err:''};state.signupForm={name:'',email:'',password:'',confirm:'',err:''};render()}
+function switchTab(t){state.activeTab=t;render()}
+
+function doLogin(){
+  const{email,password}=state.loginForm;
+  const user=state.users.find(u=>u.email===email&&u.password===password);
+  if(!user){state.loginForm.err='Invalid email or password';render();return}
+  state.currentUser=user;state.screen='app';state.activeTab='dashboard';render();
+  showToast('Welcome back, '+user.name+'!');
+}
+
+function doSignup(){
+  const{name,email,password,confirm}=state.signupForm;
+  if(!name||!email||!password){state.signupForm.err='All fields are required';render();return}
+  if(password!==confirm){state.signupForm.err='Passwords do not match';render();return}
+  if(state.users.find(u=>u.email===email)){state.signupForm.err='Email already registered';render();return}
+  state.users.push({name,email,password,role:'member'});
+  state.currentUser={name,email,role:'member'};
+  state.screen='app';state.activeTab='dashboard';render();
+  showToast('Account created! Welcome, '+name+'!');
+}
+
+function doLogout(){state.screen='login';state.currentUser=null;state.loginForm={email:'',password:'',err:''};render()}
+
+function saveIncome(){
+  const{type,desc,amount,date}=state.incomeForm;
+  if(!type||!amount||!date){showToast('Please fill all required fields','error');return}
+  if(parseFloat(amount)<=0){showToast('Amount must be greater than 0','error');return}
+  state.income.push({id:++nextId,type,desc,amount:parseFloat(amount),date});
+  state.incomeForm={type:'',desc:'',amount:'',date:today()};
+  render();showToast('Income record saved successfully!');
+}
+
+function saveExpense(){
+  const{type,desc,amount,date}=state.expenseForm;
+  if(!type||!amount||!date){showToast('Please fill all required fields','error');return}
+  if(parseFloat(amount)<=0){showToast('Amount must be greater than 0','error');return}
+  state.expenses.push({id:++nextId,type,desc,amount:parseFloat(amount),date});
+  state.expenseForm={type:'',desc:'',amount:'',date:today()};
+  render();showToast('Expense record saved successfully!');
+}
+
+function resetForm(t){
+  if(t==='income')state.incomeForm={type:'',desc:'',amount:'',date:today()};
+  else state.expenseForm={type:'',desc:'',amount:'',date:today()};
+  render();showToast('Form cleared');
+}
+
+function confirmDelete(type,id){state.deleteModal={show:true,type,id};render()}
+
+function doDelete(){
+  const{type,id}=state.deleteModal;
+  if(type==='income')state.income=state.income.filter(r=>r.id!==id);
+  else state.expenses=state.expenses.filter(r=>r.id!==id);
+  state.deleteModal={show:false,type:'',id:null};
+  render();showToast('Record deleted','error');
+}
+
+function exportCSV(type){
+  const data=type==='income'?state.income:state.expenses;
+  const header=type==='income'?'Date,Type,Description,Amount\n':'Date,Type,Description,Amount\n';
+  const rows=data.map(r=>`${r.date},${r.type},"${r.desc}",${r.amount}`).join('\n');
+  const blob=new Blob([header+rows],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=type+'_records.csv';a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV exported successfully!');
+}
+
+function previewReport(){
+  const el=document.getElementById('printArea');
+  if(!el)return;
+  const w=window.open('','_blank','width=800,height=700');
+  w.document.write(`<html><head><title>Trial Balance</title>
+  <style>body{font-family:sans-serif;padding:2rem;max-width:700px;margin:0 auto}
+  .tb-header{background:#1E3A8A;color:#fff;padding:1.5rem;text-align:center;border-radius:8px 8px 0 0}
+  .tb-church{font-size:1.3rem;font-weight:700}.tb-sub{font-size:0.9rem;margin-top:0.3rem;color:#bfdbfe}
+  .tb-period{font-size:0.8rem;color:#93c5fd;margin-top:0.2rem}
+  .tb-body{border:1px solid #E5E7EB;border-top:none;padding:1.25rem;border-radius:0 0 8px 8px}
+  .tb-section-head{background:#EFF6FF;padding:0.5rem 0.75rem;font-weight:600;color:#1E3A8A;font-size:0.82rem;text-transform:uppercase;border-left:3px solid #1E3A8A;margin:0.75rem 0 0.5rem}
+  .tb-row{display:flex;justify-content:space-between;padding:0.4rem 0.75rem;font-size:0.85rem;border-bottom:1px solid #F9FAFB}
+  .tb-total{display:flex;justify-content:space-between;padding:0.6rem 0.75rem;font-weight:600;margin-top:0.5rem;border-radius:6px}
+  .inc{background:#F0FDF4;color:#16A34A}.exp{background:#FEF2F2;color:#DC2626}
+  .tb-net{display:flex;justify-content:space-between;padding:0.85rem 0.75rem;font-weight:700;margin-top:0.75rem;border-radius:8px}
+  .pos{background:#F0FDF4;color:#16A34A;border:2px solid #16A34A}
+  .neg{background:#FEF2F2;color:#DC2626;border:2px solid #DC2626}
+  .zer{background:#EFF6FF;color:#1E3A8A;border:2px solid #1E3A8A}
+  </style></head><body>${el.outerHTML.replace(/class="tb-total income"/g,'class="tb-total inc"').replace(/class="tb-total expense"/g,'class="tb-total exp"').replace(/class="tb-net positive"/g,'class="tb-net pos"').replace(/class="tb-net negative"/g,'class="tb-net neg"').replace(/class="tb-net zero"/g,'class="tb-net zer"')}</body></html>`);
+  w.document.close();
+}
+
+function bindEvents(){
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&state.screen==='login')doLogin();
+  },{once:true});
+}
+
+render();
+</script>
+</body>
+</html>
