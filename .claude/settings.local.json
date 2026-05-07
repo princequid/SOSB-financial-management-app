@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.prisma.io)",
+      "Bash(npm install *)",
+      "Bash(npx prisma *)",
+      "Bash(mkdir \"c:\\\\Users\\\\princ\\\\Desktop\\\\CODE_IT\\\\SOSB\\\\.vscode\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\princ\\Desktop\\CODE_IT\\SOSB"
+    ]
+  }
+}

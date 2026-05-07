@@ -1,13 +1,65 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
+// Starter models — replace with your own
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      Role      @default(MEMBER)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  income    Income[]
+  expenses  Expense[]
+}
+
+model IncomeType {
+  id     Int      @id @default(autoincrement())
+  name   String   @unique
+  income Income[]
+}
+
+model ExpenseType {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  expenses Expense[]
+}
+
+model Income {
+  id           Int        @id @default(autoincrement())
+  userId       Int
+  incomeTypeId Int
+  description  String     @default("")
+  amount       Decimal    @db.Decimal(12, 2)
+  recordedAt   DateTime
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  user         User       @relation(fields: [userId], references: [id])
+  incomeType   IncomeType @relation(fields: [incomeTypeId], references: [id])
+}
+
+model Expense {
+  id            Int         @id @default(autoincrement())
+  userId        Int
+  expenseTypeId Int
+  description   String      @default("")
+  amount        Decimal     @db.Decimal(12, 2)
+  recordedAt    DateTime
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id])
+  expenseType   ExpenseType @relation(fields: [expenseTypeId], references: [id])
 }
